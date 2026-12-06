@@ -219,3 +219,29 @@ Estos resultados muestran que la salida de personal no ocurre de manera uniforme
 2. **Fortalecer planes de crecimiento y carrera interna:** ofrecer rutas claras de ascenso y desarrollo hacia niveles superiores, donde la permanencia es considerablemente mayor.  
 3. **Implementar seguimiento temprano y control de carga laboral:** acompañar a los colaboradores durante sus primeros años en la empresa y monitorear el impacto de las horas extra en los departamentos con mayor retiro.
 """)
+
+st.markdown("**Gráficos de apoyo para la lectura directiva**")
+n_col1, n_col2 = st.columns(2)
+
+with n_col1:
+  conteo_n = df_filtrado["Attrition"].value_counts()
+  fig_n1, ax_n1 = plt.subplots(figsize=(6, 3.8))
+  barras_n1 = ax_n1.bar(conteo_n.index.astype(str), conteo_n.values)
+  ax_n1.bar_label(barras_n1, fmt="%.0f", padding=3)
+  ax_n1.set_title("Retiro vs. permanencia de colaboradores")
+  ax_n1.set_xlabel("Estado laboral (No = Continúa, Yes = Se retiró)")
+  ax_n1.set_ylabel("Número de personas")
+  ax_n1.set_ylim(0, conteo_n.max() * 1.15 if len(conteo_n) > 0 else 1)
+  st.pyplot(fig_n1)
+  plt.close(fig_n1)
+
+with n_col2:
+  fig_n2, ax_n2 = plt.subplots(figsize=(6, 3.8))
+  ax_n2.scatter(
+      df_filtrado["JobLevel"], df_filtrado["MonthlyIncome"], alpha=0.6
+  )
+  ax_n2.set_title("Compensación mensual según nivel del cargo")
+  ax_n2.set_xlabel("Nivel del cargo (1 = Base, 5 = Alta dirección)")
+  ax_n2.set_ylabel("Ingreso mensual ($)")
+  st.pyplot(fig_n2)
+  plt.close(fig_n2)
