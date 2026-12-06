@@ -16,12 +16,12 @@ st.caption(
 
 @st.cache_data
 def cargar_datos():
-    return pd.read_csv("Conjunto de datos D.csv")
+    return pd.read_csv("Dataset D.csv")
 
 try:
     df = cargar_datos()
 except Exception as e:
-    st.error(f"No se pudo cargar 'Conjunto de datos D.csv': {e}")
+    st.error(f"No se pudo cargar 'Dataset D.csv': {e}")
     st.stop()
 
 # --- BARRA LATERAL DE FILTROS ---
