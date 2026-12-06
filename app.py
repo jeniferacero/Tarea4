@@ -99,20 +99,20 @@ st.subheader("Visualizaciones exploratorias")
 col_g1, col_g2 = st.columns(2)
 
 with col_g1:
-  st.markdown("**1. Cantidad de empleados que permanecen vs. abandonan**")
+  st.markdown("**1. Frecuencia de abandono de empleados (Attrition)**")
   conteo_attr = df_filtrado["Attrition"].value_counts()
   fig1, ax1 = plt.subplots(figsize=(6, 4))
   barras = ax1.bar(conteo_attr.index.astype(str), conteo_attr.values)
   ax1.bar_label(barras, fmt="%.0f", padding=4)
-  ax1.set_title("Cantidad de empleados según permanencia o retiro")
-  ax1.set_xlabel("¿Abandonó la empresa? (No = Permanece, Yes = Se retiró)")
+  ax1.set_title("Frecuencia de abandono de empleados")
+  ax1.set_xlabel("Estado del empleado (Attrition)")
   ax1.set_ylabel("Cantidad de empleados")
   ax1.set_ylim(0, conteo_attr.max() * 1.15 if len(conteo_attr) > 0 else 1)
   st.pyplot(fig1)
   plt.close(fig1)
 
 with col_g2:
-  st.markdown("**2. Distribución de ingresos mensuales y sueldos más altos**")
+  st.markdown("**2. Distribución de ingresos mensuales y valores atípicos**")
   fig2, ax2 = plt.subplots(figsize=(6, 4))
   sns.boxplot(x=df_filtrado["MonthlyIncome"], color="lightblue", ax=ax2)
   q1_f = df_filtrado["MonthlyIncome"].quantile(0.25)
@@ -121,7 +121,7 @@ with col_g2:
   ax2.axvline(q1_f, color="red", linestyle="--", linewidth=1)
   ax2.axvline(med_f, color="red", linestyle="--", linewidth=1)
   ax2.axvline(q3_f, color="red", linestyle="--", linewidth=1)
-  ax2.set_title("Distribución de ingresos mensuales en la empresa")
+  ax2.set_title("Distribución de ingresos mensuales y valores atípicos")
   ax2.set_xlabel("Ingresos mensuales ($)")
   st.pyplot(fig2)
   plt.close(fig2)
@@ -134,12 +134,12 @@ with col_g3:
   fig3, ax3 = plt.subplots(figsize=(6, 4))
   ax3.scatter(df_filtrado["JobLevel"], df_filtrado["MonthlyIncome"], alpha=0.6)
   ax3.set_title("Ingresos mensuales según el nivel del cargo")
-  ax3.set_xlabel("Nivel del cargo (1 = inicial, 5 = directivo)")
+  ax3.set_xlabel("Nivel del cargo (JobLevel)")
   ax3.set_ylabel("Ingresos mensuales ($)")
   ax3.text(
       0.05,
       0.92,
-      f"Asociación: {corr_jl:.2f}",
+      f"Correlación: {corr_jl:.2f}",
       transform=ax3.transAxes,
       bbox=dict(boxstyle="round", facecolor="white", alpha=0.8),
   )
@@ -147,7 +147,7 @@ with col_g3:
   plt.close(fig3)
 
 with col_g4:
-  st.markdown("**4. Edad, ingresos mensuales, antigüedad y retiro**")
+  st.markdown("**4. Edad, ingresos mensuales, antigüedad y rotación**")
   fig4, ax4 = plt.subplots(figsize=(6, 4))
   sns.scatterplot(
       data=df_filtrado,
@@ -159,17 +159,17 @@ with col_g4:
       alpha=0.7,
       ax=ax4,
   )
-  ax4.set_title("Edad, ingresos y antigüedad según permanencia")
+  ax4.set_title("Edad, ingresos y permanencia según rotación")
   ax4.set_xlabel("Edad (años)")
   ax4.set_ylabel("Ingresos mensuales ($)")
   st.pyplot(fig4)
   plt.close(fig4)
 
 # --- SECCIÓN: VALIDACIÓN ESTADÍSTICA ---
-st.subheader("Validación estadística: Ingreso mensual según rotación")
+st.subheader("Validación estadística: Ingreso mensual según rotación (Attrition)")
 st.markdown("""
-    - **Pregunta evaluada:** ¿El ingreso mensual promedio de quienes dejan la empresa es distinto al de quienes permanecen?
-    - **Criterio de decisión:** Se compara la diferencia salarial entre ambos grupos con un nivel de confianza del 95 %.
+    - **Hipótesis nula ($H_0$):** No existe diferencia significativa entre el ingreso mensual (`MonthlyIncome`) de los empleados que abandonaron la empresa (`Yes`) y los que permanecieron (`No`).
+    - **Hipótesis alternativa ($H_1$):** Existe una diferencia significativa entre ambos grupos ($\\alpha = 0.05$).
     """)
 
 g_si = df_filtrado[df_filtrado["Attrition"] == "Yes"]["MonthlyIncome"].dropna()
@@ -178,27 +178,26 @@ g_no = df_filtrado[df_filtrado["Attrition"] == "No"]["MonthlyIncome"].dropna()
 if len(g_si) > 1 and len(g_no) > 1:
   t_stat, p_val = ttest_ind(g_si, g_no, equal_var=False)
   m1, m2, m3 = st.columns(3)
-  m1.metric(
-      "Ingreso promedio: Se retiraron vs. Permanecen",
-      f"${g_si.mean():,.0f} vs ${g_no.mean():,.0f}",
-  )
+  m1.metric("Media 'Yes' vs 'No'", f"${g_si.mean():,.0f} vs ${g_no.mean():,.0f}")
   m2.metric("Estadístico t", f"{t_stat:.4f}")
-  m3.metric("Valor p", f"{p_val:.4e}")
+  m3.metric("p-value", f"{p_val:.4e}")
   if p_val < 0.05:
     st.success(
-        "Resultado claro: Sí existe una diferencia real y marcada entre los"
-        " ingresos de ambos grupos; quienes abandonan la empresa ganan, en"
-        " promedio, menos que quienes se quedan."
+        f"Con $\\alpha = 0.05$ se rechaza $H_0$ ($p < 0.05$): existe diferencia"
+        " estadísticamente significativa en el ingreso mensual entre ambos"
+        " grupos. Quienes dejan la empresa tienen, en promedio, un ingreso"
+        " mensual menor."
     )
   else:
     st.info(
-        "Para los filtros seleccionados actualmente no se observa una diferencia"
-        " marcada en el ingreso mensual entre ambos grupos."
+        f"Con $\\alpha = 0.05$ no se rechaza $H_0$ ($p \\ge 0.05$): no se"
+        " evidencia diferencia significativa en el ingreso mensual entre"
+        " ambos grupos para el filtro actual."
     )
 else:
   st.info(
-      "Selecciona ambos estados de rotación ('Yes' y 'No') con suficientes"
-      " registros para comparar los ingresos entre grupos."
+      "Selecciona ambos grupos ('Yes' y 'No') con suficientes registros para"
+      " calcular la prueba t."
   )
 
 # --- SECCIÓN: HALLAZGOS Y NARRATIVA ANALÍTICA (COMPONENTE 2) ---
@@ -206,18 +205,16 @@ st.subheader("Hallazgos y narrativa analítica para la toma de decisiones")
 
 st.markdown("""
 **¿Qué analicé?**  
-Se examinó la información laboral de 1.470 colaboradores de la organización (proveniente del conjunto de datos de Recursos Humanos analizado en la Tarea 3), considerando características como el departamento al que pertenecen, su edad, el nivel de su cargo, la antigüedad en la compañía, si realizan horas extra, su ingreso mensual y si permanecieron o se retiraron de la empresa. El propósito fue comprender qué factores acompañan la rotación de personal para facilitar decisiones de gestión del talento.
+El recorrido parte de los 1.470 registros laborales del conjunto trabajado en la Tarea 3, observando cómo se entrelazan el área de desempeño, la edad, el nivel del cargo, los años en la empresa, las horas extra, el salario mensual y la salida o continuidad de cada persona. Reunir estos factores permite leer el movimiento del equipo desde una perspectiva gerencial cotidiana, centrada en entender qué ocurre dentro de la operación.
 
 **¿Qué encontré?**  
-Del total de empleados analizados, 237 dejaron la compañía (16,1 %) y 1.233 permanecieron en ella (83,9 %). Al comparar los ingresos mensuales, se observa que quienes se retiraron percibían en promedio **$4.787**, mientras que quienes continuaron en la organización tenían un promedio de **$6.833** Y los ingresos aumentan de manera muy consistente a medida que sube el nivel del cargo, concentrándose los sueldos más altos (por encima de $16.500) en posiciones directivas y de liderazgo senior, la rotación tiende a presentarse con mayor frecuencia en perfiles más jóvenes, con menor antigüedad y en niveles operativos o iniciales.
+La permanencia alcanza a 1.233 personas frente a 237 salidas, dejando una rotación del 16,1 % en la que quienes se marcharon ganaban en promedio $4.787 al mes, por debajo de los $6.833 que recibían quienes siguieron en la organización. A medida que el cargo sube de nivel, el ingreso mensual acompaña ese ascenso de forma sostenida hasta concentrar las remuneraciones más altas —superiores a $16.500— en posiciones de mayor jerarquía, mientras los retiros se concentran en edades más jóvenes, trayectorias más cortas y puestos iniciales.
 
 **¿Qué significa?**  
-Estos resultados muestran que la salida de personal no ocurre de manera uniforme en toda la empresa, sino que se concentra en colaboradores con menor nivel jerárquico, menor trayectoria y remuneraciones más bajas, aunque el salario no es necesariamente el único motivo por el cual una persona decide irse, la brecha salarial entre niveles y la menor estabilidad en etapas tempranas representan un punto de atención para retener talento operativo y evitar costos recurrentes de selección y capacitación.
+Los retiros recaen con mayor peso sobre quienes ocupan escalones iniciales y llevan menos tiempo construyendo trayectoria, donde los salarios son más ajustados. Esa combinación vuelve más sensible la continuidad del equipo en etapas tempranas, exponiendo a la organización a repetir procesos de selección y adaptación en puestos clave del día a día.
 
 **¿Qué se recomendaría?**  
-1. **Revisar la estructura salarial de los niveles iniciales e intermedios:** comparar la compensación de los cargos con mayor rotación frente al mercado para reducir brechas tempranas.  
-2. **Fortalecer planes de crecimiento y carrera interna:** ofrecer rutas claras de ascenso y desarrollo hacia niveles superiores, donde la permanencia es considerablemente mayor.  
-3. **Implementar seguimiento temprano y control de carga laboral:** acompañar a los colaboradores durante sus primeros años en la empresa y monitorear el impacto de las horas extra en los departamentos con mayor retiro.
+Revisar la competitividad salarial de los cargos base e intermedios frente a las exigencias del rol abre una vía directa para aliviar presiones tempranas de salida, complementada con rutas visibles de ascenso hacia niveles con mayor estabilidad. Acompañar de cerca los primeros meses en el cargo y vigilar el peso de las horas extra en las áreas con más retiros ayuda a sostener equipos más estables sin perder ritmo operativo.
 """)
 
 st.markdown("**Gráficos de apoyo para la lectura directiva**")
