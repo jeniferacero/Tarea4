@@ -8,7 +8,7 @@ Markdown
 ## Descripción del proyecto
 Este proyecto presenta un dashboard interactivo desarrollado en Python con Streamlit para comunicar los hallazgos del Análisis Exploratorio de Datos (EDA) trabajado en la Tarea 3 sobre rotación de personal (*Attrition*), a partir del conjunto de datos `Dataset D.csv` (1.470 registros laborales).
 
-Se eligió `Dataset D.csv` porque reúne variables clave de Recursos Humanos —como ingreso mensual, nivel del cargo, edad, antigüedad en la empresa, horas extra y departamento— que permiten examinar cómo se distribuyen los colaboradores y qué factores acompañan la salida o permanencia del personal.
+Se eligió `Dataset D.csv` porque reúne variables clave de Recursos Humanos como ingreso mensual, nivel del cargo, edad, antigüedad en la empresa, horas extra y departamento que permiten examinar cómo se distribuyen los colaboradores y qué factores acompañan la salida o permanencia del personal.
 
 El propósito de esta aplicación es traducir el análisis técnico en una experiencia visual, interactiva y comprensible para audiencias no técnicas y tomadores de decisiones, con filtros dinámicos, indicadores clave (incluyendo media y desviación estándar), gráficos exploratorios, validación estadística y una narrativa orientada a la toma de decisiones.
 
